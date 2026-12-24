@@ -1,0 +1,827 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="dusk">
+
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+    <meta name="description"
+        content="Gokulnath A — AI Intern & Aspiring AI Engineer from Coimbatore, Tamil Nadu. Interactive scroll-driven 3D portfolio featuring Python, Machine Learning, Generative AI, LLMs, and Netflix Data Analysis." />
+    <meta name="theme-color" content="#1e1330" />
+    <title>Gokulnath A — AI Intern | Interactive 3D Portfolio</title>
+
+    <!-- Google Fonts: Space Grotesk + Plus Jakarta Sans + Inter + JetBrains Mono -->
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+        href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@500;600;700;800&family=Space+Grotesk:wght@500;600;700&display=swap"
+        rel="stylesheet" />
+
+    <link rel="stylesheet" href="styles.css" />
+</head>
+
+<body>
+    <!-- ======================================================================
+       PRELOADER — Futuristic monogram reveal
+       ====================================================================== -->
+    <div id="preloader" class="preloader" aria-hidden="true">
+        <div class="preloader-inner">
+            <div class="preloader-monogram">
+                <span>G</span><span class="accent-lime">A</span>
+            </div>
+            <div class="preloader-bar">
+                <div class="preloader-bar-fill" id="preloaderFill"></div>
+            </div>
+            <p class="preloader-caption">LOADING 3D EXPERIENCE</p>
+        </div>
+    </div>
+
+    <!-- ======================================================================
+       CURSOR PARTICLE TRAIL CANVAS + MAGNETIC CUSTOM CURSOR (Desktop only)
+       ====================================================================== -->
+    <canvas id="cursorTrailCanvas" class="cursor-trail-canvas" aria-hidden="true"></canvas>
+    <div id="cursorDot" class="cursor-dot" aria-hidden="true"></div>
+    <div id="cursorRing" class="cursor-ring" aria-hidden="true">
+        <span id="cursorLabel" class="cursor-label"></span>
+    </div>
+
+    <!-- ======================================================================
+       AMBIENT GRADIENT BACKDROP + FIXED THREE.JS 3D STAGE
+       ====================================================================== -->
+    <div class="stage-backdrop" aria-hidden="true">
+        <div class="backdrop-orb orb-purple"></div>
+        <div class="backdrop-orb orb-lime"></div>
+        <div class="backdrop-orb orb-dusk"></div>
+        <div class="backdrop-grid"></div>
+        <div class="backdrop-grain"></div>
+    </div>
+
+    <canvas id="sceneCanvas" class="scene-canvas"
+        aria-label="Interactive 3D portfolio stage featuring Gokulnath A"></canvas>
+
+    <!-- Hybrid 3D-Projected Avatar Layer (used cleanly in file:// mode or as fallback; hidden automatically on non-avatar chapters!) -->
+    <div id="avatarStage" class="avatar-stage" aria-hidden="true">
+        <div id="avatarRig" class="avatar-rig">
+            <div class="avatar-halo-ring ring-a"></div>
+            <div class="avatar-halo-ring ring-b"></div>
+            <div class="avatar-glow"></div>
+            <img id="avatarImg" src="assets/avatar-cutout.png" alt="Gokulnath A 3D Pixar-inspired portrait"
+                draggable="false" />
+            <div class="avatar-wave-badge" id="avatarWaveBadge" aria-hidden="true">
+                <span class="wave-emoji">👋</span>
+            </div>
+        </div>
+    </div>
+
+    <!-- Toast Notification -->
+    <div id="copyToast" class="copy-toast" role="status" aria-live="polite">
+        <span class="toast-dot"></span>
+        <span id="copyToastText">Email copied to clipboard</span>
+    </div>
+
+    <!-- ======================================================================
+       FIXED TOP NAVIGATION BAR
+       ====================================================================== -->
+    <header class="topbar" role="banner">
+        <a href="#intro" class="brand magnetic-el" data-nav="0" data-cursor="TOP" aria-label="Gokulnath A Home">
+            <span class="brand-monogram" aria-hidden="true">
+                <span>G</span><span class="mono-accent">A</span>
+            </span>
+            <span class="brand-text">
+                <span class="brand-name">Gokulnath A</span>
+                <span class="brand-role">AI Intern · Coimbatore</span>
+            </span>
+        </a>
+
+        <div class="topbar-right">
+            <a href="assets/Gokulnath_A_CV.pdf" download="Gokulnath_A_CV.pdf" class="topbar-cv magnetic-el"
+                data-cursor="DOWNLOAD" aria-label="Download Gokulnath A CV PDF">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"
+                    stroke-linejoin="round" aria-hidden="true">
+                    <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4" />
+                    <polyline points="7 10 12 15 17 10" />
+                    <line x1="12" y1="15" x2="12" y2="3" />
+                </svg>
+                <span>Download CV</span>
+            </a>
+
+            <a href="#contact" class="topbar-cta magnetic-el" data-nav="6" data-cursor="HIRE">
+                <span class="status-dot"></span>
+                <span>Open to Work</span>
+            </a>
+
+            <button id="menuToggle" class="menu-toggle magnetic-el" type="button" aria-expanded="false"
+                aria-controls="fullscreenMenu" aria-label="Toggle navigation menu" data-cursor="MENU">
+                <span class="menu-text">MENU</span>
+                <span class="menu-icon" aria-hidden="true">
+                    <span></span>
+                    <span></span>
+                </span>
+            </button>
+        </div>
+    </header>
+
+    <!-- ======================================================================
+       FULL-SCREEN STAGGERED OVERLAY MENU
+       ====================================================================== -->
+    <div id="fullscreenMenu" class="fullscreen-menu" aria-hidden="true" role="dialog" aria-modal="true"
+        aria-label="Site navigation">
+        <div class="menu-backdrop-accent" aria-hidden="true"></div>
+        <div class="menu-inner">
+            <nav class="menu-nav" aria-label="Portfolio chapters">
+                <span class="menu-kicker">NAVIGATION / 01 — 07</span>
+                <ul class="menu-list">
+                    <li style="--i:0"><a href="#intro" data-nav="0" data-cursor="EXPLORE"><span
+                                class="menu-idx">01</span><span class="menu-word">INTRO</span><span
+                                class="menu-meta">Hero Stage</span><span class="menu-arrow"
+                                aria-hidden="true">↗</span></a></li>
+                    <li style="--i:1"><a href="#about" data-nav="1" data-cursor="EXPLORE"><span
+                                class="menu-idx">02</span><span class="menu-word">ABOUT</span><span
+                                class="menu-meta">Profile &amp; CV</span><span class="menu-arrow"
+                                aria-hidden="true">↗</span></a></li>
+                    <li style="--i:2"><a href="#craft" data-nav="2" data-cursor="EXPLORE"><span
+                                class="menu-idx">03</span><span class="menu-word">CRAFT</span><span class="menu-meta">3D
+                                Workstation</span><span class="menu-arrow" aria-hidden="true">↗</span></a></li>
+                    <li style="--i:3"><a href="#ai" data-nav="3" data-cursor="EXPLORE"><span
+                                class="menu-idx">04</span><span class="menu-word">AI FOCUS</span><span
+                                class="menu-meta">Neural Core</span><span class="menu-arrow"
+                                aria-hidden="true">↗</span></a></li>
+                    <li style="--i:4"><a href="#work" data-nav="4" data-cursor="EXPLORE"><span
+                                class="menu-idx">05</span><span class="menu-word">WORK</span><span
+                                class="menu-meta">Netflix Analysis</span><span class="menu-arrow"
+                                aria-hidden="true">↗</span></a></li>
+                    <li style="--i:5"><a href="#path" data-nav="5" data-cursor="EXPLORE"><span
+                                class="menu-idx">06</span><span class="menu-word">PATH</span><span
+                                class="menu-meta">Timeline Rail</span><span class="menu-arrow"
+                                aria-hidden="true">↗</span></a></li>
+                    <li style="--i:6"><a href="#contact" data-nav="6" data-cursor="EXPLORE"><span
+                                class="menu-idx">07</span><span class="menu-word">CONTACT</span><span
+                                class="menu-meta">Let’s Connect</span><span class="menu-arrow"
+                                aria-hidden="true">↗</span></a></li>
+                </ul>
+            </nav>
+
+            <aside class="menu-aside">
+                <div class="menu-aside-block menu-cv-card">
+                    <span class="eyebrow">Resume / CV</span>
+                    <p class="menu-cv-note">One-click download or preview Gokulnath A’s latest AI Intern resume.</p>
+                    <div class="menu-cv-actions">
+                        <a href="assets/Gokulnath_A_CV.pdf" download="Gokulnath_A_CV.pdf"
+                            class="btn btn-primary btn-sm magnetic-el" data-cursor="DOWNLOAD">
+                            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
+                                aria-hidden="true">
+                                <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4" />
+                                <polyline points="7 10 12 15 17 10" />
+                                <line x1="12" y1="15" x2="12" y2="3" />
+                            </svg>
+                            <span>Download CV</span>
+                        </a>
+                        <button type="button" class="btn btn-ghost btn-sm magnetic-el" data-open-cv data-cursor="VIEW">
+                            <span>Preview CV</span>
+                        </button>
+                    </div>
+                </div>
+
+                <div class="menu-aside-block">
+                    <span class="eyebrow">Direct Contact</span>
+                    <a href="mailto:gokulanandhan01@gmail.com" class="menu-contact-link"
+                        data-cursor="EMAIL">gokulanandhan01@gmail.com</a>
+                    <a href="tel:+919626137625" class="menu-contact-link" data-cursor="CALL">+91 9626137625</a>
+                    <p class="menu-location">Coimbatore, Tamil Nadu, India</p>
+                </div>
+
+                <div class="menu-aside-block">
+                    <span class="eyebrow">Studio Lighting</span>
+                    <div class="menu-theme-row">
+                        <button type="button" class="menu-theme-btn" data-theme-btn="day"
+                            data-cursor="MODE">DAY</button>
+                        <button type="button" class="menu-theme-btn is-active" data-theme-btn="dusk"
+                            data-cursor="MODE">DUSK</button>
+                        <button type="button" class="menu-theme-btn" data-theme-btn="night"
+                            data-cursor="MODE">NIGHT</button>
+                    </div>
+                </div>
+            </aside>
+        </div>
+    </div>
+
+    <!-- ======================================================================
+       CV PREVIEW MODAL — Crisp formatted resume view + PDF download & print
+       ====================================================================== -->
+    <div id="cvModal" class="cv-modal" aria-hidden="true" role="dialog" aria-modal="true"
+        aria-labelledby="cvModalTitle">
+        <div class="cv-modal-backdrop" data-close-cv></div>
+        <div class="cv-modal-sheet">
+            <div class="cv-modal-head">
+                <div>
+                    <span class="eyebrow">RESUME PREVIEW</span>
+                    <h2 id="cvModalTitle" class="cv-modal-title">Gokulnath A — AI Intern CV</h2>
+                </div>
+                <div class="cv-modal-actions">
+                    <a href="assets/Gokulnath_A_CV.pdf" download="Gokulnath_A_CV.pdf"
+                        class="btn btn-primary btn-sm magnetic-el" data-cursor="DOWNLOAD">
+                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+                            <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4" />
+                            <polyline points="7 10 12 15 17 10" />
+                            <line x1="12" y1="15" x2="12" y2="3" />
+                        </svg>
+                        <span>Download PDF</span>
+                    </a>
+                    <button type="button" class="btn btn-ghost btn-sm magnetic-el" id="printCvBtn" data-cursor="PRINT">
+                        <span>Print / Save</span>
+                    </button>
+                    <button type="button" class="cv-close-btn magnetic-el" data-close-cv aria-label="Close CV preview"
+                        data-cursor="CLOSE">✕</button>
+                </div>
+            </div>
+
+            <div class="cv-modal-body" id="cvPrintable">
+                <div class="cv-paper">
+                    <div class="cv-banner">
+                        <div>
+                            <h3>GOKULNATH A</h3>
+                            <p>AI Intern · Aspiring AI Engineer</p>
+                        </div>
+                        <div class="cv-banner-meta">
+                            <span>+91 9626137625</span>
+                            <span>gokulanandhan01@gmail.com</span>
+                            <span>Coimbatore, Tamil Nadu</span>
+                        </div>
+                    </div>
+
+                    <div class="cv-cols">
+                        <div class="cv-col-side">
+                            <section class="cv-sec">
+                                <h4>SOFT SKILLS</h4>
+                                <ul>
+                                    <li>Problem Solving</li>
+                                    <li>Analytical Thinking</li>
+                                    <li>Communication</li>
+                                    <li>Teamwork</li>
+                                    <li>Quick Learning</li>
+                                    <li>Adaptability</li>
+                                </ul>
+                            </section>
+                            <section class="cv-sec">
+                                <h4>EDUCATION</h4>
+                                <p><strong>B.Sc. — Information Technology</strong><br />2022 – 2025<br />Government Arts
+                                    College (Autonomous), Coimbatore<br /><strong>CGPA: 7.1</strong></p>
+                            </section>
+                            <section class="cv-sec">
+                                <h4>CERTIFICATIONS</h4>
+                                <p><strong>Python Programming</strong><br />Livewire, Coimbatore</p>
+                            </section>
+                        </div>
+
+                        <div class="cv-col-main">
+                            <section class="cv-sec">
+                                <h4>PROFILE</h4>
+                                <p>Aspiring AI Intern with a B.Sc. in Information Technology and professional experience
+                                    in US healthcare claims processing. Strong foundation in Python, data analysis,
+                                    machine learning concepts, and Generative AI with hands-on experience in data
+                                    preprocessing, exploratory data analysis, and visualization. Interested in
+                                    Artificial Intelligence, Machine Learning, Generative AI, Large Language Models
+                                    (LLMs), and AI-powered applications.</p>
+                            </section>
+
+                            <section class="cv-sec">
+                                <h4>WORK EXPERIENCE</h4>
+                                <div class="cv-exp-head">
+                                    <strong>Cognizant Technology Solutions</strong>
+                                    <span>Dec 2025 – Aug 2026</span>
+                                </div>
+                                <p class="cv-role">Process Executive — US Healthcare Claims Processing</p>
+                                <ul>
+                                    <li>Processed and reviewed US healthcare dental claims according to business and
+                                        quality guidelines.</li>
+                                    <li>Performed claim adjudication by reviewing claim details, eligibility, procedure
+                                        codes, and claim history.</li>
+                                    <li>Analyzed claim data to identify discrepancies, duplicate claims, adjustments,
+                                        and exceptions.</li>
+                                    <li>Managed high-volume claim queues while maintaining accuracy, quality, and
+                                        productivity standards.</li>
+                                    <li>Collaborated with team members to resolve complex claims with strong analytical
+                                        and data-handling skills.</li>
+                                </ul>
+                            </section>
+
+                            <section class="cv-sec">
+                                <h4>FINAL YEAR PROJECT — NETFLIX DATA ANALYSIS</h4>
+                                <ul>
+                                    <li>Performed data preprocessing, duplicate removal, missing-value handling, and
+                                        dataset standardization using Python (Pandas &amp; NumPy).</li>
+                                    <li>Conducted Exploratory Data Analysis (EDA) to identify content trends, genre
+                                        distribution, and regional contributions across ~9,000 Netflix records.</li>
+                                    <li>Created visualizations including bar charts, line graphs, heatmaps, and
+                                        histograms to surface patterns.</li>
+                                    <li>Developed an interactive Power BI dashboard with Year, Country, and Content Type
+                                        slicers.</li>
+                                </ul>
+                            </section>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- ======================================================================
+       SCROLL-DRIVEN CHAPTER OVERLAYS (Each scene has distinct 3D framing!)
+       ====================================================================== -->
+    <main id="scrollContainer" class="scroll-container">
+
+        <!-- 01 · INTRO — Clean Editorial Centered Hero -->
+        <section id="intro" class="chapter chapter-intro is-active" data-chapter="0" data-label="INTRO">
+            <div class="chapter-content intro-centered">
+                <div class="hero-copy hero-copy-centered">
+                    <div class="pill reveal-item">
+                        <span class="pill-dot"></span>
+                        <span>01 / AI Intern · Aspiring AI Engineer</span>
+                    </div>
+                    <h1 class="hero-title reveal-item">Gokulnath A</h1>
+                    <p class="hero-subtitle reveal-item">
+                        Turning raw data into <span class="tagline-accent">intelligent systems</span>.
+                    </p>
+                    <p class="hero-meta reveal-item">
+                        B.Sc. IT · Python · Data Analytics · Generative AI &amp; LLMs · Coimbatore, India
+                    </p>
+                    <div class="hero-actions reveal-item">
+                        <a href="#work" class="btn btn-primary magnetic-el" data-nav="4" data-cursor="EXPLORE">
+                            <span>Explore Work</span>
+                            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
+                                aria-hidden="true">
+                                <path d="M5 12h14M13 5l7 7-7 7" />
+                            </svg>
+                        </a>
+                        <button type="button" class="btn btn-ghost magnetic-el" data-open-cv data-cursor="VIEW">
+                            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
+                                aria-hidden="true">
+                                <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z" />
+                                <polyline points="14 2 14 8 20 8" />
+                            </svg>
+                            <span>View CV</span>
+                        </button>
+                        <a href="#contact" class="btn btn-ghost magnetic-el" data-nav="6" data-cursor="CHAT">
+                            <span>Let’s Connect</span>
+                        </a>
+                    </div>
+                    <p class="hero-micro-note reveal-item">Scroll to explore · Drag gently to orbit</p>
+                </div>
+            </div>
+
+            <div class="scroll-cue" aria-hidden="true">
+                <span class="scroll-cue-text">SCROLL</span>
+                <span class="scroll-cue-line"></span>
+            </div>
+        </section>
+
+        <!-- 02 · ABOUT — Avatar Spotlight on Right Inside Glowing Orbital Rings -->
+        <section id="about" class="chapter chapter-about" data-chapter="1" data-label="ABOUT">
+            <div class="chapter-content align-left">
+                <article class="glass-card card-about scene-panel">
+                    <div class="card-header">
+                        <span class="eyebrow">02 / ABOUT</span>
+                        <span class="badge-lime">Profile</span>
+                    </div>
+                    <h2 class="section-title">Analytical rigor meets <span class="hl-purple">AI curiosity</span>.</h2>
+                    <p class="section-body">
+                        B.Sc. Information Technology graduate from
+                        <strong>Government Arts College (Autonomous), Coimbatore</strong> (2022–2025, <strong>CGPA:
+                            7.1</strong>)
+                        with professional experience in <strong>US healthcare claims processing</strong> at Cognizant
+                        Technology Solutions
+                        and a strong foundation in <strong>Python, Machine Learning, Generative AI, and LLMs</strong>.
+                    </p>
+                    <p class="section-body">
+                        Hands-on in data preprocessing, exploratory data analysis (EDA), and visualization — eager to
+                        apply structured
+                        problem solving and fast learning to build practical, high-impact AI solutions.
+                    </p>
+
+                    <div class="stat-grid">
+                        <div class="stat-tile">
+                            <span class="stat-value">~9K</span>
+                            <span class="stat-label">Netflix Records Analyzed</span>
+                        </div>
+                        <div class="stat-tile">
+                            <span class="stat-value">7.1</span>
+                            <span class="stat-label">B.Sc. IT CGPA</span>
+                        </div>
+                        <div class="stat-tile">
+                            <span class="stat-value">9 mo</span>
+                            <span class="stat-label">Healthcare Claims Ops</span>
+                        </div>
+                        <div class="stat-tile">
+                            <span class="stat-value">CBE</span>
+                            <span class="stat-label">Tamil Nadu, India</span>
+                        </div>
+                    </div>
+
+                    <div class="cv-cta-row">
+                        <a href="assets/Gokulnath_A_CV.pdf" download="Gokulnath_A_CV.pdf"
+                            class="btn btn-primary cv-download-btn magnetic-el" data-cursor="DOWNLOAD">
+                            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
+                                stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                                <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4" />
+                                <polyline points="7 10 12 15 17 10" />
+                                <line x1="12" y1="15" x2="12" y2="3" />
+                            </svg>
+                            <span>Download CV</span>
+                        </a>
+                        <button type="button" class="btn btn-ghost magnetic-el" data-open-cv data-cursor="VIEW">
+                            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
+                                aria-hidden="true">
+                                <path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z" />
+                                <circle cx="12" cy="12" r="3" />
+                            </svg>
+                            <span>View CV</span>
+                        </button>
+                    </div>
+                </article>
+            </div>
+        </section>
+
+        <!-- 03 · CRAFT — Wide Studio Workstation + Expanding Orbiting 3D Skill Badges -->
+        <section id="craft" class="chapter chapter-craft" data-chapter="2" data-label="CRAFT">
+            <div class="chapter-content align-right">
+                <article class="glass-card card-craft scene-panel">
+                    <div class="card-header">
+                        <span class="eyebrow">03 / CRAFT</span>
+                        <span class="badge-purple">3D Workstation</span>
+                    </div>
+                    <h2 class="section-title">Core technical <span class="hl-lime">toolkit</span>.</h2>
+                    <p class="section-body">
+                        From raw datasets to clean executive dashboards — hover any skill pill to expand and spotlight
+                        its orbiting 3D badge around the studio workstation.
+                    </p>
+
+                    <div class="skill-orbit-list" id="skillOrbitList">
+                        <button type="button" class="skill-pill" data-skill-idx="0" data-cursor="EXPLORE">
+                            <span class="skill-dot" style="--dot:#7B2CBF"></span>
+                            <span class="skill-name">Python</span>
+                            <span class="skill-tag">Core</span>
+                        </button>
+                        <button type="button" class="skill-pill" data-skill-idx="1" data-cursor="EXPLORE">
+                            <span class="skill-dot" style="--dot:#8B5CF6"></span>
+                            <span class="skill-name">Pandas</span>
+                            <span class="skill-tag">DataFrames</span>
+                        </button>
+                        <button type="button" class="skill-pill" data-skill-idx="2" data-cursor="EXPLORE">
+                            <span class="skill-dot" style="--dot:#A3E635"></span>
+                            <span class="skill-name">NumPy</span>
+                            <span class="skill-tag">Numerics</span>
+                        </button>
+                        <button type="button" class="skill-pill" data-skill-idx="3" data-cursor="EXPLORE">
+                            <span class="skill-dot" style="--dot:#F59E0B"></span>
+                            <span class="skill-name">Power BI</span>
+                            <span class="skill-tag">Dashboards</span>
+                        </button>
+                        <button type="button" class="skill-pill" data-skill-idx="4" data-cursor="EXPLORE">
+                            <span class="skill-dot" style="--dot:#84CC16"></span>
+                            <span class="skill-name">Data Preprocessing</span>
+                            <span class="skill-tag">ETL</span>
+                        </button>
+                        <button type="button" class="skill-pill" data-skill-idx="5" data-cursor="EXPLORE">
+                            <span class="skill-dot" style="--dot:#A855F7"></span>
+                            <span class="skill-name">EDA</span>
+                            <span class="skill-tag">Insights</span>
+                        </button>
+                        <button type="button" class="skill-pill" data-skill-idx="6" data-cursor="EXPLORE">
+                            <span class="skill-dot" style="--dot:#22C55E"></span>
+                            <span class="skill-name">Data Visualization</span>
+                            <span class="skill-tag">Charts</span>
+                        </button>
+                    </div>
+                    <p class="micro-caption" id="skillCaption">Orbiting live around the wide studio desk — hover a badge
+                        to inspect.</p>
+                </article>
+            </div>
+        </section>
+
+        <!-- 04 · AI FOCUS — Centered Rotating 3D Neural Network Sphere / Holographic Core -->
+        <section id="ai" class="chapter chapter-ai" data-chapter="3" data-label="AI">
+            <div class="chapter-content align-center">
+                <article class="glass-card card-ai scene-panel">
+                    <div class="card-header">
+                        <span class="eyebrow">04 / AI FOCUS</span>
+                        <span class="badge-lime">Neural Core</span>
+                    </div>
+                    <h2 class="section-title">Exploring the frontier of <span class="hl-purple">applied AI</span>.</h2>
+                    <p class="section-body">
+                        Powered by a live rotating 3D neural sphere — focused on translating modern machine learning
+                        concepts and language models into reliable, real-world software.
+                    </p>
+
+                    <ul class="ai-focus-grid">
+                        <li class="ai-focus-item" data-cursor="EXPLORE">
+                            <span class="ai-num">01</span>
+                            <div>
+                                <h3>Artificial Intelligence</h3>
+                                <p>Intelligent workflows &amp; decision automation</p>
+                            </div>
+                        </li>
+                        <li class="ai-focus-item" data-cursor="EXPLORE">
+                            <span class="ai-num">02</span>
+                            <div>
+                                <h3>Machine Learning</h3>
+                                <p>Patterns, features &amp; predictive modeling</p>
+                            </div>
+                        </li>
+                        <li class="ai-focus-item" data-cursor="EXPLORE">
+                            <span class="ai-num">03</span>
+                            <div>
+                                <h3>Generative AI</h3>
+                                <p>Content synthesis &amp; multimodal pipelines</p>
+                            </div>
+                        </li>
+                        <li class="ai-focus-item" data-cursor="EXPLORE">
+                            <span class="ai-num">04</span>
+                            <div>
+                                <h3>Large Language Models (LLMs)</h3>
+                                <p>Prompt design, reasoning &amp; context grounding</p>
+                            </div>
+                        </li>
+                        <li class="ai-focus-item ai-focus-wide" data-cursor="EXPLORE">
+                            <span class="ai-num">05</span>
+                            <div>
+                                <h3>AI-powered Applications</h3>
+                                <p>End-to-end interfaces bridging clean data pipelines with practical user value</p>
+                            </div>
+                        </li>
+                    </ul>
+
+                    <div class="soft-skills-wrap">
+                        <span class="eyebrow">Soft Skills</span>
+                        <div class="chip-row">
+                            <span class="soft-chip">Problem Solving</span>
+                            <span class="soft-chip">Analytical Thinking</span>
+                            <span class="soft-chip">Communication</span>
+                            <span class="soft-chip">Teamwork</span>
+                            <span class="soft-chip">Quick Learning</span>
+                            <span class="soft-chip">Adaptability</span>
+                        </div>
+                    </div>
+                </article>
+            </div>
+        </section>
+
+        <!-- 05 · WORK — Tilted 3D Floating Screen Stack (Netflix Data Analysis) -->
+        <section id="work" class="chapter chapter-work" data-chapter="4" data-label="WORK">
+            <div class="chapter-content align-left">
+                <article class="glass-card card-work scene-panel" data-cursor="VIEW">
+                    <div class="card-header">
+                        <span class="eyebrow">05 / FINAL YEAR PROJECT</span>
+                        <span class="badge-purple">Featured Stack</span>
+                    </div>
+                    <h2 class="section-title">Netflix Data <span class="hl-lime">Analysis</span></h2>
+                    <p class="section-body">
+                        End-to-end analytics pipeline transforming approximately <strong>9,000 Netflix records</strong>
+                        into clear insights on movies, TV shows, genres, and global content-producing countries.
+                    </p>
+
+                    <div class="work-tabs" role="tablist" aria-label="Project screens">
+                        <button type="button" class="work-tab is-active" data-stack-idx="0" role="tab"
+                            aria-selected="true" data-cursor="VIEW">Dashboard</button>
+                        <button type="button" class="work-tab" data-stack-idx="1" role="tab" aria-selected="false"
+                            data-cursor="VIEW">Pipeline</button>
+                        <button type="button" class="work-tab" data-stack-idx="2" role="tab" aria-selected="false"
+                            data-cursor="VIEW">EDA Charts</button>
+                        <button type="button" class="work-tab" data-stack-idx="3" role="tab" aria-selected="false"
+                            data-cursor="VIEW">Insights</button>
+                    </div>
+
+                    <ul class="project-highlights">
+                        <li><strong>Dataset Scale:</strong> Analyzed ~9,000 Netflix records uncovering trends across
+                            movies, TV shows, genres, and producing countries.</li>
+                        <li><strong>Python Preprocessing:</strong> Duplicate removal, missing-value handling, and
+                            standardization using <code>Pandas</code> &amp; <code>NumPy</code>.</li>
+                        <li><strong>EDA &amp; Visualizations:</strong> Bar charts, line graphs, heatmaps, and histograms
+                            revealing content patterns and regional output.</li>
+                        <li><strong>Interactive Power BI:</strong> Executive dashboard equipped with <em>Year</em>,
+                            <em>Country</em>, and <em>Content Type</em> slicers.</li>
+                    </ul>
+
+                    <div class="tech-tag-row">
+                        <span>Python</span>
+                        <span>Pandas</span>
+                        <span>NumPy</span>
+                        <span>EDA</span>
+                        <span>Power BI</span>
+                        <span>Data Viz</span>
+                    </div>
+                </article>
+            </div>
+        </section>
+
+        <!-- 06 · PATH — Side-Tracking 3D Timeline Rail -->
+        <section id="path" class="chapter chapter-path" data-chapter="5" data-label="PATH">
+            <div class="chapter-content path-layout">
+                <div class="path-header glass-card scene-panel">
+                    <span class="eyebrow">06 / PATH</span>
+                    <h2 class="section-title">Experience, certification &amp; <span class="hl-purple">education</span>.
+                    </h2>
+                    <p class="section-body">Camera glides horizontally along the glowing 3D timeline rail as each
+                        milestone illuminates in sequence.</p>
+                </div>
+
+                <div class="timeline-grid">
+                    <article class="glass-card milestone-card is-highlight scene-panel" data-milestone="0"
+                        data-cursor="VIEW">
+                        <div class="milestone-top">
+                            <span class="milestone-date">Dec 2025 – Aug 2026</span>
+                            <span class="badge-lime">Experience</span>
+                        </div>
+                        <h3>Process Executive — US Healthcare Claims Processing</h3>
+                        <p class="milestone-org">Cognizant Technology Solutions</p>
+                        <ul class="milestone-points">
+                            <li>Adjudicated US healthcare dental claims against business &amp; quality guidelines.</li>
+                            <li>Verified eligibility, procedure codes, claim details, and historical claim records.</li>
+                            <li>Detected discrepancies, duplicate claims, adjustments, and exceptions accurately.</li>
+                            <li>Managed high-volume claim queues while collaborating across teams on complex cases.</li>
+                        </ul>
+                    </article>
+
+                    <article class="glass-card milestone-card scene-panel" data-milestone="1" data-cursor="VIEW">
+                        <div class="milestone-top">
+                            <span class="milestone-date">Certification</span>
+                            <span class="badge-purple">Credential</span>
+                        </div>
+                        <h3>Python Programming</h3>
+                        <p class="milestone-org">Livewire, Coimbatore</p>
+                        <p class="milestone-desc">
+                            Structured programming foundations powering data cleaning, analytical scripting,
+                            NumPy/Pandas workflows, and AI exploration.
+                        </p>
+                    </article>
+
+                    <article class="glass-card milestone-card scene-panel" data-milestone="2" data-cursor="VIEW">
+                        <div class="milestone-top">
+                            <span class="milestone-date">2022 – 2025</span>
+                            <span class="badge-purple">Education</span>
+                        </div>
+                        <h3>B.Sc. Information Technology</h3>
+                        <p class="milestone-org">Government Arts College (Autonomous), Coimbatore</p>
+                        <div class="cgpa-chip">
+                            <span>Academic Score</span>
+                            <strong>CGPA 7.1</strong>
+                        </div>
+                    </article>
+                </div>
+            </div>
+        </section>
+
+        <!-- 07 · CONTACT — Warm Outro Return With Greeting Avatar -->
+        <section id="contact" class="chapter chapter-contact" data-chapter="6" data-label="CONTACT">
+            <div class="chapter-content align-left">
+                <article class="glass-card card-contact scene-panel">
+                    <div class="card-header">
+                        <span class="eyebrow">07 / CONTACT</span>
+                        <span class="badge-lime">Available Now</span>
+                    </div>
+                    <h2 class="section-title">Let’s build something <span class="hl-purple">intelligent</span> together.
+                    </h2>
+                    <p class="section-body">
+                        Open to <strong>AI Intern</strong> and <strong>Aspiring AI Engineer (Fresher)</strong> roles.
+                        Reach out directly — I respond quickly and love talking about data, Python, and Generative AI.
+                    </p>
+
+                    <div class="contact-links">
+                        <div class="contact-item">
+                            <a href="mailto:gokulanandhan01@gmail.com" class="contact-main" data-cursor="EMAIL">
+                                <span class="contact-icon" aria-hidden="true">
+                                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8">
+                                        <rect x="3" y="5" width="18" height="14" rx="2" />
+                                        <path d="m3 7 9 6 9-6" />
+                                    </svg>
+                                </span>
+                                <span>
+                                    <span class="contact-label">Email</span>
+                                    <span class="contact-value">gokulanandhan01@gmail.com</span>
+                                </span>
+                            </a>
+                            <button type="button" class="copy-btn magnetic-el" data-copy="gokulanandhan01@gmail.com"
+                                data-cursor="COPY" aria-label="Copy email address">Copy</button>
+                        </div>
+
+                        <div class="contact-item">
+                            <a href="tel:+919626137625" class="contact-main" data-cursor="CALL">
+                                <span class="contact-icon" aria-hidden="true">
+                                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8">
+                                        <path
+                                            d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6 19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72c.12.9.33 1.78.63 2.62a2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45c.84.3 1.72.51 2.62.63A2 2 0 0 1 22 16.92z" />
+                                    </svg>
+                                </span>
+                                <span>
+                                    <span class="contact-label">Phone</span>
+                                    <span class="contact-value">+91 9626137625</span>
+                                </span>
+                            </a>
+                            <button type="button" class="copy-btn magnetic-el" data-copy="+91 9626137625"
+                                data-cursor="COPY" aria-label="Copy phone number">Copy</button>
+                        </div>
+
+                        <div class="contact-item contact-location">
+                            <div class="contact-main">
+                                <span class="contact-icon" aria-hidden="true">
+                                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8">
+                                        <path d="M21 10c0 7-9 13-9 13S3 17 3 10a9 9 0 0 1 18 0z" />
+                                        <circle cx="12" cy="10" r="3" />
+                                    </svg>
+                                </span>
+                                <span>
+                                    <span class="contact-label">Location</span>
+                                    <span class="contact-value">Coimbatore, Tamil Nadu, India</span>
+                                </span>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="contact-footer">
+                        <a href="mailto:gokulanandhan01@gmail.com?subject=AI%20Intern%20Opportunity%20%E2%80%94%20Gokulnath%20A"
+                            class="btn btn-primary magnetic-el" data-cursor="EMAIL">
+                            <span>Send Email</span>
+                            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
+                                aria-hidden="true">
+                                <path d="M5 12h14M13 5l7 7-7 7" />
+                            </svg>
+                        </a>
+                        <a href="assets/Gokulnath_A_CV.pdf" download="Gokulnath_A_CV.pdf"
+                            class="btn btn-ghost magnetic-el" data-cursor="DOWNLOAD">
+                            <span>Download CV</span>
+                        </a>
+                        <button type="button" class="btn btn-ghost magnetic-el" data-nav="0" data-cursor="TOP">
+                            <span>Back to Top ↑</span>
+                        </button>
+                    </div>
+                    <p class="legal-line">© 2026 Gokulnath A · Crafted with HTML, CSS, Three.js &amp; GSAP</p>
+                </article>
+            </div>
+        </section>
+    </main>
+
+    <!-- ======================================================================
+       FIXED BOTTOM TIMELINE SCRUBBER + DAY / DUSK / NIGHT SWITCHER
+       ====================================================================== -->
+    <footer class="scrubber" role="navigation" aria-label="Chapter timeline and lighting controls">
+        <div class="scrubber-track-wrap">
+            <div class="scrubber-rail" aria-hidden="true">
+                <div class="scrubber-progress" id="scrubberProgress"></div>
+            </div>
+            <div class="scrubber-markers" id="scrubberMarkers">
+                <button type="button" class="marker is-active" data-nav="0" data-cursor="INTRO">
+                    <span class="marker-dot"></span>
+                    <span class="marker-label">INTRO</span>
+                </button>
+                <button type="button" class="marker" data-nav="1" data-cursor="ABOUT">
+                    <span class="marker-dot"></span>
+                    <span class="marker-label">ABOUT</span>
+                </button>
+                <button type="button" class="marker" data-nav="2" data-cursor="CRAFT">
+                    <span class="marker-dot"></span>
+                    <span class="marker-label">CRAFT</span>
+                </button>
+                <button type="button" class="marker" data-nav="3" data-cursor="AI">
+                    <span class="marker-dot"></span>
+                    <span class="marker-label">AI</span>
+                </button>
+                <button type="button" class="marker" data-nav="4" data-cursor="WORK">
+                    <span class="marker-dot"></span>
+                    <span class="marker-label">WORK</span>
+                </button>
+                <button type="button" class="marker" data-nav="5" data-cursor="PATH">
+                    <span class="marker-dot"></span>
+                    <span class="marker-label">PATH</span>
+                </button>
+                <button type="button" class="marker" data-nav="6" data-cursor="CONTACT">
+                    <span class="marker-dot"></span>
+                    <span class="marker-label">CONTACT</span>
+                </button>
+            </div>
+        </div>
+
+        <div class="theme-switcher" role="group" aria-label="Lighting mode switcher">
+            <span class="theme-indicator" id="themeIndicator" aria-hidden="true"></span>
+            <button type="button" class="theme-btn" data-theme-btn="day" aria-pressed="false"
+                data-cursor="MODE">DAY</button>
+            <button type="button" class="theme-btn is-active" data-theme-btn="dusk" aria-pressed="true"
+                data-cursor="MODE">DUSK</button>
+            <button type="button" class="theme-btn" data-theme-btn="night" aria-pressed="false"
+                data-cursor="MODE">NIGHT</button>
+        </div>
+    </footer>
+
+    <!-- Three.js r147 UMD + GSAP 3.12 + ScrollTrigger (works over http:// and file://) -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/0.147.0/three.min.js" crossorigin="anonymous"
+        referrerpolicy="no-referrer"></script>
+    <script>
+        if (!window.THREE) {
+            document.write('<script src="https://cdn.jsdelivr.net/npm/three@0.147.0/build/three.min.js"><\/script>');
+        }
+    </script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/gsap.min.js" crossorigin="anonymous"
+        referrerpolicy="no-referrer"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/ScrollTrigger.min.js" crossorigin="anonymous"
+        referrerpolicy="no-referrer"></script>
+    <script src="script.js"></script>
+</body>
+
+</html>
